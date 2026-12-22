@@ -66,7 +66,7 @@ EEC Pro 进 `eec-pro-development`，插件本身坏了进 `eplan-setup`。正文
    默认复用 EPLAN_Skills 环境（实际解释器路径由 `setup.ps1` 探测并写入 `runtime\python-path.txt`），
    也可用 `-Python <路径>` 指定；setup 还会回退到 Bochica 内置解释器、`py` 启动器和 PATH。
    **vendor 已随插件入库，不依赖 Bochica 安装目录。**
-3. DeepSeek Harness（desktop profile）。
+3. DeepSeek Harness（desktop profile；声明兼容 0.2.x / 0.3.x，v0.2.6 起已在 0.3.0-rc.4 上验证）。
 4. 只在首次构建/更新 2025 平台手册与 2026、2027、EEC Pro 本地索引时需要能访问 `www.eplan.help`；
    2025 的 API 索引完全来自本机安装的 XML。
 
@@ -177,7 +177,7 @@ EPLAN 的 Remote Client 走 gRPC，底层是 **原生 C-core 通道**——它�
 
 插件详情页（**设置 → 插件 → dsh-eplan**）自带版本记录，不依赖插件市场：
 
-- 标题旁的 `v0.2.5` 由宿主本身绘制；检测到更新的版本时后面再跟一个 **「可更新到 x.y.z」** 徽标，
+- 标题旁的 `v0.2.6` 由宿主本身绘制；检测到更新的版本时后面再跟一个 **「可更新到 x.y.z」** 徽标，
   顶部操作区同时出现 **「更新到 x.y.z」** 按钮（在「卸载」左边）。
 - 页面底部的 **版本记录** 一节列出当前版本、最新版本、检查来源和发布记录（取自 `versions.json`），
   并提供「检查更新」按钮和 GitHub Release 链接。
@@ -473,6 +473,7 @@ EPLAN_DATA_DIR\eplan2025.sqlite …（统一目录）
 | 设置页改了路径但报错还在 | `PLATFORM_ROOT` 在服务器进程启动时读一次。到插件页把 `eplan` 条目停用再启用，或重启 DSH；用 `GET /api-eplan/health` 可确认宿主侧插件已加载。 |
 | 设置 → 插件 → dsh-eplan 里没有「EPLAN Platform 目录」 | 插件没重新加载：改动 `client.js`/`index.js` 后需要重启 DSH（或触发 profile 重组合）才会下发新 bundle。 |
 | 插件列表里六行又变成同一个 `@deepseek-ai/dsh-mcp-client` | `mcp\<row>\` 小包丢了，或 `package.json` 少了 `./mcp/*` 三个导出（`./mcp/*`、`./mcp/*/locale/en.json`、`./mcp/*/locale/zh.json`）；注意不能写成 `./mcp/*/locale/*.json`，Node 只替换一个 `*`。 |
+| 插件页显示「未运行」并提示与 DSH 0.3.0-rc.4 不兼容 | 旧版只声明到 DSH 0.2.x，且连接探测读的是 0.2 的 `tools.view()`。更新到 v0.2.6 及以上（改用 0.3 的根工具注册表 `tools.getAll()`，兼容范围扩到 0.3.x），更新后在插件页停用再启用 `dsh-eplan`。 |
 | 在插件页打开了 2026/2027，重启后又关了 | 开关写在 profile 的 `cordis.patch.yml`；如果那里没有、只有插件包里的 `disabled: true`，就说明插件包被重装覆盖了。重新在插件页打开即可，插件包的默认值不会被改成 2025 以外。 |
 | 设置页显示「未检测到」但 EPLAN 确实装了 | 手动粘贴路径，或用浏览器按钮从盘符逐级进去；也确认安装目录下确实有 `<版本>\Bin\Eplan.EplApi.RemoteClientu.dll`。 |
 | 详情页没有「更新到 …」按钮和版本记录 | 三点依次排查：`client.js` 是否含 `plugins.detail.section`（旧 bundle 没有）；`POST /api-eplan/version` 是否 200（`lib/versions.js` 没注册说明 `index.js` 版本旧）；`versions.json` 首条是否高于 `package.json#version`——没有更高版本时按钮按设计不显示。 |

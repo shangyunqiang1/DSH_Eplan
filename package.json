@@ -1,8 +1,11 @@
 {
   "name": "dsh-eplan",
-  "version": "0.2.5",
+  "version": "0.2.6",
   "private": true,
   "type": "module",
+  "scripts": {
+    "test": "node scripts/test-client.mjs && node scripts/test-host.mjs"
+  },
   "description": "EPLAN Electric P8 integration for DeepSeek Harness: a bundled local EPLAN automation MCP server, an offline P8 2025 .NET API reference and platform guide built from the installed docs, and offline 2026 / 2027 / EEC Pro documentation lookups (those three ship disabled and read indexes extracted from the release assets).",
   "main": "index.js",
   "repository": {
@@ -53,10 +56,11 @@
     }
   },
   "engines": {
-    "node": "^22.19.0 || >=24.0.0"
+    "node": "^22.19.0 || >=24.0.0",
+    "dsh": ">=0.2.1-rc.1 <0.2.2-0 || >=0.2.2-rc.1 <0.4.0-0"
   },
   "peerDependencies": {
-    "@deepseek-ai/dsh-mcp-client": ">=0.2.1-rc.1 <0.2.2-0 || >=0.2.2-rc.1 <0.3.0-0"
+    "@deepseek-ai/dsh-mcp-client": ">=0.2.1-rc.1 <0.2.2-0 || >=0.2.2-rc.1 <0.4.0-0"
   },
   "keywords": [
     "deepseek-harness",

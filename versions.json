@@ -5,6 +5,14 @@
   "releasesUrl": "https://github.com/shangyunqiang1/DSH_Eplan/releases",
   "releases": [
     {
+      "version": "0.2.6",
+      "date": "2026-12-22",
+      "notes": {
+        "zh": "兼容 DeepSeek Harness 0.3.0-rc.4：连接状态探测改用新的根工具注册表 API（tools.getAll()），并保留对旧版 tools.view() 的回退，修复升级后 mcp__eplan__* 工具检测始终不可用的问题；在 package.json 中声明 engines.dsh 并把 @deepseek-ai/dsh-mcp-client 的 peer 范围扩到 0.3.x，修复 incompatible-version 导致插件无法运行。新增宿主侧回归测试 scripts/test-host.mjs。",
+        "en": "Compatible with DeepSeek Harness 0.3.0-rc.4: the connection probe now reads the root tool registry through tools.getAll(), with a fallback to the old tools.view() snapshot on older hosts, fixing mcp__eplan__* tool detection after the upgrade. package.json now declares engines.dsh and widens the @deepseek-ai/dsh-mcp-client peer range to 0.3.x, fixing the incompatible-version refusal that kept the plugin stopped. Added host-side regression tests in scripts/test-host.mjs."
+      }
+    },
+    {
       "version": "0.2.5",
       "date": "2026-11-12",
       "notes": {
