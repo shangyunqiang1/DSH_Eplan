@@ -841,7 +841,7 @@ window.__ModuleLoader__.load({
     }
 
     const isOurBundle = (subject) =>
-      subject && subject.kind === "bundle" && subject.pkg && subject.pkg.name === "dsh-eplan";
+      subject && subject.kind === "bundle" && subject.pkg && (subject.pkg.name === "dsh-eplan-p8" || subject.pkg.name === "dsh-eplan");
 
     function versionTag(text, tone) {
       const color = tone === "info" ? COLORS.accent : COLORS.dim;

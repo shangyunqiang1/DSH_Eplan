@@ -1,9 +1,17 @@
 {
   "schema": "dsh-eplan/versions/1",
-  "package": "dsh-eplan",
+  "package": "dsh-eplan-p8",
   "repository": "https://github.com/shangyunqiang1/DSH_Eplan",
   "releasesUrl": "https://github.com/shangyunqiang1/DSH_Eplan/releases",
   "releases": [
+    {
+      "version": "0.2.7",
+      "date": "2026-12-30",
+      "notes": {
+        "zh": "发布到 npm（包名 dsh-eplan-p8，因 dsh-eplan 已被其他插件占用）。npm 包只包含代码，首次启动在后台自动从 GitHub Release 下载预构建离线文档索引并解压到 data 目录，同时自动探测本机 Python 解释器；非 Git 安装不再通过修改版本号假装升级，而是引导使用市场/宿主更新。",
+        "en": "Published to npm as dsh-eplan-p8 (the dsh-eplan name is taken by another plugin). npm tarballs ship code only: on first run the bundle automatically downloads the prebuilt offline documentation indexes from the GitHub Release into data/ in the background and resolves a working Python interpreter. Non-git installs no longer bump package.json locally to fake an update and instead direct users to market/host updates."
+      }
+    },
     {
       "version": "0.2.6",
       "date": "2026-12-22",

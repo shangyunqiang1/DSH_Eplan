@@ -20,7 +20,7 @@
 # API reference and 2025 platform help answer. Enable a row in 设置 → 插件
 # when you work with that release; the switch persists in the profile patch.
 #
-# Every row above names its own package under mcp/ (dsh-eplan/mcp/<row>) so the
+# Every row above names its own package under mcp/ (dsh-eplan-p8/mcp/<row>) so the
 # plugin list shows a real title and description instead of six identical
 # "@deepseek-ai/dsh-mcp-client" entries. Those packages only re-export the MCP
 # client and carry locale text; the config below still does all the work.
@@ -28,7 +28,7 @@
 # No absolute paths here: each row launches scripts/launch-*.cmd relative to a
 # working directory the patch computes at load time (!!js), so the same file
 # works from any clone, folder name or drive. The expression resolves the
-# installed "dsh-eplan" package the way the loader itself does (createRequire
+# installed "dsh-eplan-p8" package the way the loader itself does (createRequire
 # against the profile base URL) and falls back to the base directory if that
 # ever fails.
 #
@@ -41,9 +41,9 @@
 # EPLAN2026_DB / EPLAN2027_DB / EECPRO_DB still win over it).
 - insert:
     - id: dsh-eplan
-      name: 'dsh-eplan'
+      name: 'dsh-eplan-p8'
     - id: eplan-mcp
-      name: 'dsh-eplan/mcp/eplan'
+      name: 'dsh-eplan-p8/mcp/eplan'
       config:
         serverName: eplan
         transport: stdio
@@ -63,8 +63,8 @@
               const F = P.getBuiltinModule('node:fs');
               const N = P.getBuiltinModule('node:path');
               const req = M.createRequire(ctx.baseUrl);
-              for (const dir of req.resolve.paths('dsh-eplan') || []) {
-                const cand = N.join(dir, 'dsh-eplan');
+              for (const dir of req.resolve.paths('dsh-eplan-p8') || []) {
+                const cand = N.join(dir, 'dsh-eplan-p8');
                 if (F.existsSync(N.join(cand, 'cordis.patch.yml'))) return F.realpathSync(cand);
               }
             } catch (e) {}
@@ -81,7 +81,7 @@
           enabled: true
           maxAttempts: 3
     - id: eplan-docs-2025
-      name: 'dsh-eplan/mcp/eplan2025'
+      name: 'dsh-eplan-p8/mcp/eplan2025'
       config:
         serverName: eplan2025
         transport: stdio
@@ -101,8 +101,8 @@
               const F = P.getBuiltinModule('node:fs');
               const N = P.getBuiltinModule('node:path');
               const req = M.createRequire(ctx.baseUrl);
-              for (const dir of req.resolve.paths('dsh-eplan') || []) {
-                const cand = N.join(dir, 'dsh-eplan');
+              for (const dir of req.resolve.paths('dsh-eplan-p8') || []) {
+                const cand = N.join(dir, 'dsh-eplan-p8');
                 if (F.existsSync(N.join(cand, 'cordis.patch.yml'))) return F.realpathSync(cand);
               }
             } catch (e) {}
@@ -117,7 +117,7 @@
           enabled: true
           maxAttempts: 3
     - id: eplan-guide-2025
-      name: 'dsh-eplan/mcp/eplan2025guide'
+      name: 'dsh-eplan-p8/mcp/eplan2025guide'
       config:
         serverName: eplan2025guide
         transport: stdio
@@ -137,8 +137,8 @@
               const F = P.getBuiltinModule('node:fs');
               const N = P.getBuiltinModule('node:path');
               const req = M.createRequire(ctx.baseUrl);
-              for (const dir of req.resolve.paths('dsh-eplan') || []) {
-                const cand = N.join(dir, 'dsh-eplan');
+              for (const dir of req.resolve.paths('dsh-eplan-p8') || []) {
+                const cand = N.join(dir, 'dsh-eplan-p8');
                 if (F.existsSync(N.join(cand, 'cordis.patch.yml'))) return F.realpathSync(cand);
               }
             } catch (e) {}
@@ -153,7 +153,7 @@
           enabled: true
           maxAttempts: 3
     - id: eplan-docs-2026
-      name: 'dsh-eplan/mcp/eplan2026'
+      name: 'dsh-eplan-p8/mcp/eplan2026'
       # Off by default: the 2025 rows answer for the installed P8 2025 platform.
       # Turn this row on in 设置 → 插件 when you work with that release.
       disabled: true
@@ -176,8 +176,8 @@
               const F = P.getBuiltinModule('node:fs');
               const N = P.getBuiltinModule('node:path');
               const req = M.createRequire(ctx.baseUrl);
-              for (const dir of req.resolve.paths('dsh-eplan') || []) {
-                const cand = N.join(dir, 'dsh-eplan');
+              for (const dir of req.resolve.paths('dsh-eplan-p8') || []) {
+                const cand = N.join(dir, 'dsh-eplan-p8');
                 if (F.existsSync(N.join(cand, 'cordis.patch.yml'))) return F.realpathSync(cand);
               }
             } catch (e) {}
@@ -192,7 +192,7 @@
           enabled: true
           maxAttempts: 3
     - id: eplan-docs-2027
-      name: 'dsh-eplan/mcp/eplan2027'
+      name: 'dsh-eplan-p8/mcp/eplan2027'
       # Off by default: the 2025 rows answer for the installed P8 2025 platform.
       # Turn this row on in 设置 → 插件 when you work with that release.
       disabled: true
@@ -215,8 +215,8 @@
               const F = P.getBuiltinModule('node:fs');
               const N = P.getBuiltinModule('node:path');
               const req = M.createRequire(ctx.baseUrl);
-              for (const dir of req.resolve.paths('dsh-eplan') || []) {
-                const cand = N.join(dir, 'dsh-eplan');
+              for (const dir of req.resolve.paths('dsh-eplan-p8') || []) {
+                const cand = N.join(dir, 'dsh-eplan-p8');
                 if (F.existsSync(N.join(cand, 'cordis.patch.yml'))) return F.realpathSync(cand);
               }
             } catch (e) {}
@@ -231,7 +231,7 @@
           enabled: true
           maxAttempts: 3
     - id: eec-pro-docs
-      name: 'dsh-eplan/mcp/eecpro'
+      name: 'dsh-eplan-p8/mcp/eecpro'
       config:
         serverName: eecpro
         transport: stdio
@@ -251,8 +251,8 @@
               const F = P.getBuiltinModule('node:fs');
               const N = P.getBuiltinModule('node:path');
               const req = M.createRequire(ctx.baseUrl);
-              for (const dir of req.resolve.paths('dsh-eplan') || []) {
-                const cand = N.join(dir, 'dsh-eplan');
+              for (const dir of req.resolve.paths('dsh-eplan-p8') || []) {
+                const cand = N.join(dir, 'dsh-eplan-p8');
                 if (F.existsSync(N.join(cand, 'cordis.patch.yml'))) return F.realpathSync(cand);
               }
             } catch (e) {}

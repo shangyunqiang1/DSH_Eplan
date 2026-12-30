@@ -1,12 +1,11 @@
 {
-  "name": "dsh-eplan",
-  "version": "0.2.6",
-  "private": true,
+  "name": "dsh-eplan-p8",
+  "version": "0.2.7",
   "type": "module",
   "scripts": {
     "test": "node scripts/test-client.mjs && node scripts/test-host.mjs"
   },
-  "description": "EPLAN Electric P8 integration for DeepSeek Harness: a bundled local EPLAN automation MCP server, an offline P8 2025 .NET API reference and platform guide built from the installed docs, and offline 2026 / 2027 / EEC Pro documentation lookups (those three ship disabled and read indexes extracted from the release assets).",
+  "description": "EPLAN Electric P8 integration for DeepSeek Harness: bundled local EPLAN automation MCP server, offline P8 2025 / 2026 / 2027 and EEC Pro documentation servers (prebuilt indexes auto-download from GitHub Release on first run), a settings page and 5 agent skills.",
   "main": "index.js",
   "repository": {
     "type": "git",
@@ -23,7 +22,8 @@
     "./locale/*.json": "./locale/*.json",
     "./mcp/*/locale/en.json": "./mcp/*/locale/en.json",
     "./mcp/*/locale/zh.json": "./mcp/*/locale/zh.json",
-    "./mcp/*": "./mcp/*/index.js"
+    "./mcp/*": "./mcp/*/index.js",
+    "./package.json": "./package.json"
   },
   "files": [
     "index.js",
@@ -38,13 +38,19 @@
     "skills/**/*.md",
     "server/**/*.py",
     "server/**/*.md",
-    "scripts/*",
+    "scripts/*.ps1",
+    "scripts/*.cmd",
+    "scripts/*.py",
+    "scripts/*.mjs",
     "vendor/**",
     "data/README.md",
     "README.md",
     "LICENSE",
     "licenses/*",
-    "THIRD_PARTY_NOTICES.md"
+    "THIRD_PARTY_NOTICES.md",
+    "!vendor/**/__pycache__/**",
+    "!vendor/**/scripts/results/**",
+    "!vendor/**/scripts/generated/**"
   ],
   "dsh": {
     "bundle": {
@@ -70,5 +76,14 @@
     "eec-pro",
     "mcp"
   ],
-  "license": "MIT"
+  "license": "MIT",
+  "peerDependenciesMeta": {
+    "@deepseek-ai/dsh-mcp-client": {
+      "optional": true
+    }
+  },
+  "publishConfig": {
+    "registry": "https://registry.npmjs.org/",
+    "access": "public"
+  }
 }

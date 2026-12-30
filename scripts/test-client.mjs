@@ -178,7 +178,7 @@ if (onlyZh.length) console.log('!! keys missing from en:', onlyZh.join(', '))
 if (onlyEn.length) console.log('!! keys missing from zh:', onlyEn.join(', '))
 
 // ── render every registration with several subjects ──────────────────────────
-const ours = { kind: 'bundle', pkg: { name: 'dsh-eplan', version: '0.2.3', installed: true, availability: 'profile', official: false, enabled: true, rows: [] } }
+const ours = { kind: 'bundle', pkg: { name: 'dsh-eplan-p8', version: '0.2.3', installed: true, availability: 'profile', official: false, enabled: true, rows: [] } }
 const other = { kind: 'bundle', pkg: { name: 'dsh-market', version: '1.69.0', installed: true, availability: 'profile', official: false, enabled: true, rows: [] } }
 const noSubject = undefined
 

@@ -19,8 +19,9 @@ import { fileURLToPath } from 'node:url'
 import { createRootStore, registerRoutes } from './lib/routes.js'
 import { probeConnection } from './lib/connection.js'
 import { registerVersionRoutes } from './lib/versions.js'
+import { ensureOfflineIndexes, getBootstrapStatus, resolvePython } from './lib/bootstrap.js'
 
-export const name = 'dsh-eplan'
+export const name = 'dsh-eplan-p8'
 
 export const inject = ['systemPrompt']
 
@@ -80,12 +81,37 @@ export function apply(ctx, config) {
   const root = bundleRoot()
   const store = createRootStore(root)
 
+  // Best-effort first-run setup for npm installs (never blocks activation).
+  try { resolvePython(root) } catch { /* launcher falls back to python on PATH */ }
+  const logBootstrap = (msg) => { try { ctx.logger && ctx.logger.info ? ctx.logger.info(msg) : console.info(msg) } catch { /* ignore */ } }
+  if (process.env.EPLAN_SKIP_INDEX_BOOTSTRAP !== '1') {
+    ensureOfflineIndexes(root, { log: logBootstrap }).catch(() => {})
+  }
+
   // webServer.register() only returns a disposer, so it has to be registered
   // inside webCtx.effect — otherwise every route outlives an unload and the
   // duplicate path throws on the next activation.
   ctx.inject(['webServer'], (webCtx) => {
     webCtx.effect(() => registerRoutes(webCtx.webServer, store), 'dsh-eplan: install path routes')
     webCtx.effect(() => registerVersionRoutes(webCtx.webServer, root), 'dsh-eplan: version routes')
+    webCtx.effect(
+      () =>
+        webCtx.webServer.register({
+          kind: 'exact',
+          path: '/api-eplan/indexes/download',
+          handler: async (req, res) => {
+            if (req.method && req.method !== 'POST') {
+              res.writeHead(405, { 'content-type': 'application/json' })
+              res.end(JSON.stringify({ ok: false, error: 'POST required' }))
+              return
+            }
+            ensureOfflineIndexes(root, { log: logBootstrap }).catch(() => {})
+            res.writeHead(202, { 'content-type': 'application/json' })
+            res.end(JSON.stringify({ ok: true, bootstrap: getBootstrapStatus(root) }))
+          },
+        }),
+      'dsh-eplan: index bootstrap route',
+    )
   })
 
   // Keep the resolved Python path (written by setup.ps1) in the diagnostics the
@@ -121,6 +147,7 @@ export function apply(ctx, config) {
                 python: python || null,
                 pythonExists,
                 launcher: store.launcher,
+                bootstrap: getBootstrapStatus(root),
               }),
             )
           },

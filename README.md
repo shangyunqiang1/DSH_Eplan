@@ -70,6 +70,30 @@ EEC Pro 进 `eec-pro-development`，插件本身坏了进 `eplan-setup`。正文
 4. 只在首次构建/更新 2025 平台手册与 2026、2027、EEC Pro 本地索引时需要能访问 `www.eplan.help`；
    2025 的 API 索引完全来自本机安装的 XML。
 
+### 方式一：npm 包 / 插件市场安装（推荐，v0.2.7 起）
+
+本插件在 npm 上的包名是 **`dsh-eplan-p8`**（`dsh-eplan` 这个名字在 npm 上属于另一个插件，注意不要装错）。
+
+- 在 DSH 的插件市场搜索 `dsh-eplan-p8` 一键安装；或在插件页「添加插件 / 安装」里输入 `dsh-eplan-p8`。
+- 命令行（`--profile` 换成你自己的 profile，如 `desktop` 或 `web`）：
+
+```powershell
+dsh plugin --profile desktop add dsh-eplan-p8
+```
+
+**npm 安装后的自动化**：安装后首次启动插件时，插件会在后台自动完成两件准备工作（不阻塞启动）：
+
+1. 探测本机可运行的 Python（跳过 Windows 商店占位 `python.exe`，优先 `py -3` 与常见安装目录），写入 `runtime\python-path.txt`。
+2. 检查 `data\` 下的离线文档库，缺库时自动从本仓库 GitHub Release 下载预构建索引压缩包（约 40 MB），解压到 `data\`，**不需要手动下载解压，也不需要先跑 `setup.ps1`**。
+
+首次下载完成后，在「插件」页把 `eplan-docs-2025`、`eplan-guide-2025`、`eec-pro-docs` 停用再启用（或重启 DSH）即可开始离线检索。下载进度与状态可在 `/api-eplan/health` 的 `bootstrap` 字段查看，也可 `POST /api-eplan/indexes/download` 手动重试。2026 / 2027 索引同样包含在该压缩包内，默认关闭，开启开关即可用。
+
+> 只有 `eplan`（EPLAN 实机控制）服务器需要 Python 安装 `mcp` 与 `pythonnet`；四个离线文档服务器只用 Python 标准库。如果 Python 装在非标准位置或不在 `PATH` 上，再运行一次 `scripts\setup.ps1`（见下方方式二）即可。
+
+### 方式二：GitHub 源码 / 本地目录安装
+
+适合开发调试。GitHub 源码安装首次可能触发 pnpm 的 `allowBuilds` 确认；`data/*.sqlite` 不在 git 仓库中，可在插件根目录手动解压 Release 的 `DSH_Eplan-offline-indexes.zip`，或先运行一次 `scripts\setup.ps1` 初始化（插件启动时同样会自动补齐缺失的索引）。
+
 ```powershell
 # 1) 初始化：解析 Python、探测 EPLAN 安装路径、构建 2025 API 索引
 #    先进入插件根目录（解压出来的那个目录，换盘符不影响后续任何步骤）
@@ -91,8 +115,8 @@ powershell -NoProfile -ExecutionPolicy Bypass -File scripts\setup.ps1
 
 装好后**默认挂 4 个** MCP 服务器：`mcp__eplan__*`（本地 EPLAN 自动化）、`mcp__eplan2025__*`（2025 API）、
 `mcp__eplan2025guide__*`（2025 手册）、`mcp__eecpro__*`（EEC Pro 2026 帮助）。`mcp__eplan2026__*` 与
-`mcp__eplan2027__*` 在 `cordis.patch.yml` 里是 `disabled: true`：它们的索引来自 Release 资源，没解压到
-`data\` 之前打开也只会报缺库，需要时到 **设置 → 插件** 打开即可。**技能目录在会话开始时构建**，5 个技能
+`mcp__eplan2027__*` 在 `cordis.patch.yml` 里是 `disabled: true`：它们的索引与默认库在同一个
+Release 索引压缩包里（npm 安装会自动下载解压，源码安装手动解压后即可），需要时到 **设置 → 插件** 打开即可。**技能目录在会话开始时构建**，5 个技能
 （eplan / eplan-scripting / eplan-docs / eec-pro-development / eplan-setup）需要新开一个会话
 （或重启 DSH）后才会出现在技能列表里。系统提示中的 `eplan:integration` 区块同样随即生效。
 
@@ -203,16 +227,16 @@ EPLAN 的 Remote Client 走 gRPC，底层是 **原生 C-core 通道**——它�
 → 提交并推到 `main`。用户在插件页点「检查更新」就能看到，再点「更新到 …」由 `applyUpdate` 落地。
 
 宿主侧实现补充：版本逻辑在 `lib/versions.js`，`index.js` 用 `webCtx.effect(() => registerVersionRoutes(webCtx.webServer, root), …)`
-注册路由；三个插槽组件对其它插件页返回 `null`，只在 `subject.pkg.name === "dsh-eplan"` 时渲染。
+注册路由；三个插槽组件对其它插件页返回 `null`，只在 `subject.pkg.name` 为 `dsh-eplan-p8`（npm 包名）或 `dsh-eplan`（本地兼容）时渲染。
 
 ## 离线文档
 
 五套文档索引都只读本地 SQLite，查询不联网。
 
-> **不想自己重建？** 五套已构建好的索引（约 199 MB）不进 git 历史，而是作为
+> **不想自己重建？** 五套已构建好的索引（约 199 MB）不进 git 历史，也不塞进 npm 安装包，而是作为
 > [GitHub Release 附件](https://github.com/shangyunqiang1/DSH_Eplan/releases/tag/offline-indexes-v0.2.3)
-> 提供：下载 `DSH_Eplan-offline-indexes.zip`，解压到插件根目录，让五个 `.sqlite` 落在 `data\` 下，
-> 重新加载 MCP 客户端即可开箱即用。下面的命令用于在别的机器上从头重建。
+> 提供：npm 安装会自动在后台下载解压到 `data\`；手动安装则下载 `DSH_Eplan-offline-indexes.zip`，
+> 解压到插件根目录，让五个 `.sqlite` 落在 `data\` 下，重新加载 MCP 客户端即可开箱即用。下面的命令用于从头重建。
 
 ### 2025：API 参考来自本机 XML，用户手册来自官方帮助站
 

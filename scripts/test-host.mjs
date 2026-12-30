@@ -152,6 +152,7 @@ check('apply registers every host route', () => {
     '/api-eplan/version/update',
     '/api-eplan/health',
     '/api-eplan/connection',
+    '/api-eplan/indexes/download',
   ]
   for (const routePath of expected) assert.ok(routes.has(routePath), 'missing route ' + routePath)
 })
@@ -231,6 +232,45 @@ check('manifest compatibility ranges cover DSH 0.3', () => {
   assert.ok(pkg.engines.dsh.includes('>=0.2.2-rc.1 <0.4.0-0'))
   assert.ok(pkg.peerDependencies['@deepseek-ai/dsh-mcp-client'].includes('>=0.2.2-rc.1 <0.4.0-0'))
 })
+
+// ── first-run offline index bootstrap (synthetic zip, never touches real data/) ──
+const { ensureOfflineIndexes, resolvePython, missingIndexes } = await import('../lib/bootstrap.js')
+const os = await import('node:os')
+const { execFileSync } = await import('node:child_process')
+const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'dsh-eplan-bootstrap-test-'))
+try {
+  const bundleDir = path.join(tmp, 'bundle')
+  fs.mkdirSync(path.join(bundleDir, 'data'), { recursive: true })
+  fs.writeFileSync(path.join(bundleDir, 'data', 'eplan2025.sqlite'), Buffer.from('SQLite format 3\0existing'))
+  const srcDir = path.join(tmp, 'archive-src')
+  fs.mkdirSync(path.join(srcDir, 'data'), { recursive: true })
+  for (const f of ['eplan2025.sqlite', 'eplan2025-guide.sqlite', 'eecpro-help.sqlite']) {
+    fs.writeFileSync(path.join(srcDir, 'data', f), Buffer.from('SQLite format 3\0' + f))
+  }
+  const zipPath = path.join(tmp, 'indexes.zip')
+  execFileSync('tar.exe', ['-a', '-cf', zipPath, '-C', srcDir, 'data'], { stdio: 'ignore' })
+  await checkAsync('ensureOfflineIndexes extracts only missing DBs atomically', async () => {
+    assert.deepEqual(missingIndexes(bundleDir).sort(), ['eplan2025-guide.sqlite', 'eecpro-help.sqlite'].sort())
+    const r = await ensureOfflineIndexes(bundleDir, { zipPath })
+    assert.equal(r.state, 'ready')
+    assert.equal(r.installed, 2)
+    assert.equal(fs.readFileSync(path.join(bundleDir, 'data', 'eplan2025.sqlite'), 'utf8'), 'SQLite format 3\0existing')
+    assert.equal(fs.readFileSync(path.join(bundleDir, 'data', 'eecpro-help.sqlite'), 'utf8'), 'SQLite format 3\0eecpro-help.sqlite')
+    assert.deepEqual(missingIndexes(bundleDir), [])
+  })
+  await checkAsync('ensureOfflineIndexes never rejects on a bad archive', async () => {
+    const emptyRoot = path.join(tmp, 'empty-bundle')
+    const r = await ensureOfflineIndexes(emptyRoot, { zipPath: path.join(tmp, 'does-not-exist.zip') })
+    assert.equal(r.state, 'error')
+    assert.ok(r.error)
+  })
+  check('resolvePython finds a real sqlite-capable Python without throwing', () => {
+    const py = resolvePython(root, { write: false })
+    assert.ok(py === null || typeof py === 'string')
+  })
+} finally {
+  fs.rmSync(tmp, { recursive: true, force: true })
+}
 
 for (const dispose of disposers) {
   try {

@@ -1,8 +1,11 @@
 # Offline documentation indexes
 
-These SQLite files are what every documentation server reads. Nothing here is
-redistributed with the plugin: each index is built on the machine that runs it,
-by crawling `www.eplan.help` or by reading the locally installed EPLAN XML docs.
+These SQLite files are what every documentation server reads. They are not
+committed to git. Installed from npm (`dsh-eplan-p8`), the plugin downloads the
+prebuilt index archive from the project's GitHub Release into this directory
+automatically on first run. For a git clone or local `link:` checkout, either
+extract the release zip here, run `scripts\setup.ps1`, or rebuild them on the
+machine by crawling `www.eplan.help` / reading the local EPLAN XML docs.
 
 | File | Built by | Contents |
 | --- | --- | --- |
