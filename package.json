@@ -1,6 +1,6 @@
 {
   "name": "dsh-eplan-p8",
-  "version": "0.2.7",
+  "version": "0.2.8",
   "type": "module",
   "scripts": {
     "test": "node scripts/test-client.mjs && node scripts/test-host.mjs"

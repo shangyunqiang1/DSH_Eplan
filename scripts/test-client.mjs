@@ -71,9 +71,11 @@ function render(id, component, props) {
 
 // ── load the bundle ──────────────────────────────────────────────────────────
 let exportsRef = null
+let loadedModuleId = null
 globalThis.window = {
   __ModuleLoader__: {
     load(entry) {
+      loadedModuleId = entry.id
       exportsRef = entry.factory((name) => {
         if (name === 'react') return React
         throw new Error('unexpected require: ' + name)
@@ -106,6 +108,8 @@ globalThis.fetch = async (url) => ({
 })
 
 new Function('window', source)(globalThis.window)
+const pkgJson = JSON.parse(fs.readFileSync(path.join(here, '..', 'package.json'), 'utf8'))
+if (loadedModuleId !== pkgJson.name) throw new Error(`client.js module id (${loadedModuleId}) does not match package.json name (${pkgJson.name})`)
 
 if (!exportsRef) throw new Error('bundle did not load')
 

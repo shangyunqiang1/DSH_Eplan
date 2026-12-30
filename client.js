@@ -9,7 +9,7 @@
 //   * older hosts — no plugins.bundle.config slot and no configForms service, so
 //                the settings.section page keeps working.
 window.__ModuleLoader__.load({
-  id: "dsh-eplan",
+  id: "dsh-eplan-p8",
   factory: (require) => {
     var module = { exports: {} };
     var exports = module.exports;
@@ -1016,7 +1016,7 @@ window.__ModuleLoader__.load({
       );
     }
 
-    const name = "dsh-eplan";
+    const name = "dsh-eplan-p8";
     const inject = ["slots", "locale"];
 
     function apply(ctx) {

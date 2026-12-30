@@ -5,6 +5,14 @@
   "releasesUrl": "https://github.com/shangyunqiang1/DSH_Eplan/releases",
   "releases": [
     {
+      "version": "0.2.8",
+      "date": "2026-12-30",
+      "notes": {
+        "zh": "修复 client.js 的 __ModuleLoader__.load 注册 id 仍是旧包名 dsh-eplan 导致前端报错（loaded without registering dsh-eplan-p8 via __ModuleLoader__.load）的问题；测试新增断言确保 client.js 注册 id 与 package.json name 始终一致。",
+        "en": "Fix client.js registering the legacy module id dsh-eplan under the new package name dsh-eplan-p8, which caused the host client-modules loader to fail (loaded without registering dsh-eplan-p8 via __ModuleLoader__.load). Added a regression test asserting the client module id matches package.json name."
+      }
+    },
+    {
       "version": "0.2.7",
       "date": "2026-12-30",
       "notes": {
