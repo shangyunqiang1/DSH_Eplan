@@ -227,10 +227,12 @@ check('package.json version matches the newest versions.json release', () => {
   assert.ok(ledger.releases[0].notes && ledger.releases[0].notes.zh && ledger.releases[0].notes.en)
 })
 
-check('manifest compatibility ranges cover DSH 0.3', () => {
+check('manifest compatibility ranges cover DSH 0.3 and 0.4', () => {
   assert.ok(pkg.engines && typeof pkg.engines.dsh === 'string')
   assert.ok(pkg.engines.dsh.includes('>=0.2.2-rc.1 <0.4.0-0'))
+  assert.ok(pkg.engines.dsh.includes('>=0.4.0-rc.2 <0.5.0-0'))
   assert.ok(pkg.peerDependencies['@deepseek-ai/dsh-mcp-client'].includes('>=0.2.2-rc.1 <0.4.0-0'))
+  assert.ok(pkg.peerDependencies['@deepseek-ai/dsh-mcp-client'].includes('>=0.4.0-rc.2 <0.5.0-0'))
 })
 
 // ── first-run offline index bootstrap (synthetic zip, never touches real data/) ──

@@ -1,6 +1,6 @@
 {
   "name": "dsh-eplan-p8",
-  "version": "0.2.8",
+  "version": "0.2.9",
   "type": "module",
   "scripts": {
     "test": "node scripts/test-client.mjs && node scripts/test-host.mjs"
@@ -63,10 +63,10 @@
   },
   "engines": {
     "node": "^22.19.0 || >=24.0.0",
-    "dsh": ">=0.2.1-rc.1 <0.2.2-0 || >=0.2.2-rc.1 <0.4.0-0"
+    "dsh": ">=0.2.1-rc.1 <0.2.2-0 || >=0.2.2-rc.1 <0.4.0-0 || >=0.4.0-rc.2 <0.5.0-0"
   },
   "peerDependencies": {
-    "@deepseek-ai/dsh-mcp-client": ">=0.2.1-rc.1 <0.2.2-0 || >=0.2.2-rc.1 <0.4.0-0"
+    "@deepseek-ai/dsh-mcp-client": ">=0.2.1-rc.1 <0.2.2-0 || >=0.2.2-rc.1 <0.4.0-0 || >=0.4.0-rc.2 <0.5.0-0"
   },
   "keywords": [
     "deepseek-harness",
